@@ -1,5 +1,5 @@
-from typing import List, Optional, Dict, Any
-from datetime import datetime, timedelta
+from typing import List, Optional, Dict, Any, Union
+from datetime import datetime, timedelta, date
 from sqlalchemy.orm import Session
 from ..models.trip import Trip, TripDay, TripActivity
 from ..schemas.trip import TripCreate, TripUpdate, TripGenerateRequest
@@ -35,11 +35,15 @@ class TripService:
     def generate_ai_trip(self, user_id: int, request: TripGenerateRequest) -> Trip:
         """使用 AI 生成旅行计划"""
 
+        # 转换日期格式
+        start_date = self._ensure_datetime(request.start_date)
+        end_date = self._ensure_datetime(request.end_date)
+
         # 调用 AI 服务生成行程
         ai_plan = self.ai_service.generate_trip_plan(
             destination=request.destination,
-            start_date=request.start_date,
-            end_date=request.end_date,
+            start_date=start_date,
+            end_date=end_date,
             budget=request.budget,
             traveler_count=request.traveler_count,
             preferences=request.preferences,
@@ -50,8 +54,8 @@ class TripService:
             user_id=user_id,
             title=f"{request.destination}之旅",
             destination=request.destination,
-            start_date=request.start_date,
-            end_date=request.end_date,
+            start_date=start_date,
+            end_date=end_date,
             budget=request.budget,
             traveler_count=request.traveler_count,
             preferences=request.preferences,
@@ -153,3 +157,23 @@ class TripService:
         except:
             pass
         return date
+
+    def _ensure_datetime(self, date_input: Union[datetime, date, str]) -> datetime:
+        """确保日期是 datetime 类型"""
+        if isinstance(date_input, datetime):
+            return date_input
+        elif isinstance(date_input, date):
+            return datetime.combine(date_input, datetime.min.time())
+        elif isinstance(date_input, str):
+            # 尝试解析字符串日期
+            try:
+                # 尝试解析 ISO 格式日期字符串 (YYYY-MM-DD)
+                return datetime.fromisoformat(date_input.replace('Z', '+00:00'))
+            except ValueError:
+                try:
+                    # 尝试解析日期部分 (YYYY-MM-DD)
+                    return datetime.strptime(date_input, "%Y-%m-%d")
+                except ValueError:
+                    raise ValueError(f"无法解析日期格式: {date_input}")
+        else:
+            raise TypeError(f"不支持的日期类型: {type(date_input)}")

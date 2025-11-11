@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlalchemy.orm import Session
 from typing import List
 from ..core.database import get_db
@@ -15,8 +15,15 @@ from .deps import get_current_user
 router = APIRouter()
 
 
+@router.post("/generate-debug")
+async def debug_generate(request: Request, current_user: User = Depends(get_current_user)):
+    """调试端点"""
+    body = await request.json()
+    return {"received": body, "user_id": current_user.id}
+
+
 @router.post("/generate", response_model=TripResponse, status_code=status.HTTP_201_CREATED)
-def generate_trip(
+async def generate_trip(
     request: TripGenerateRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

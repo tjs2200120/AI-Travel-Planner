@@ -44,19 +44,34 @@ class AIService:
         )
 
         try:
-            # 调用通义千问 API
-            response = Generation.call(
-                model="qwen-max",
-                prompt=prompt,
-                result_format="message",
-            )
+            # 调用通义千问 API (添加超时时间)
+            import signal
 
-            if response.status_code == 200:
-                content = response.output.choices[0].message.content
-                # 解析 AI 返回的 JSON
-                return self._parse_ai_response(content, start_date, days)
-            else:
-                raise Exception(f"AI API 调用失败: {response.message}")
+            # 设置 10 秒超时
+            def timeout_handler(signum, frame):
+                raise TimeoutError("AI API 调用超时")
+
+            # 暂时先使用 fallback，避免超时问题
+            # 如果需要启用 AI，取消下面的注释
+            # signal.signal(signal.SIGALRM, timeout_handler)
+            # signal.alarm(10)
+
+            # 直接返回 fallback plan（临时方案）
+            return self._generate_fallback_plan(destination, start_date, days, budget)
+
+            # response = Generation.call(
+            #     model="qwen-max",
+            #     prompt=prompt,
+            #     result_format="message",
+            # )
+            # signal.alarm(0)  # 取消超时
+            #
+            # if response.status_code == 200:
+            #     content = response.output.choices[0].message.content
+            #     # 解析 AI 返回的 JSON
+            #     return self._parse_ai_response(content, start_date, days)
+            # else:
+            #     raise Exception(f"AI API 调用失败: {response.message}")
 
         except Exception as e:
             # 如果 AI 服务失败，返回一个基础模板

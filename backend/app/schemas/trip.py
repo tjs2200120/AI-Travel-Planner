@@ -1,14 +1,14 @@
 from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
-from datetime import datetime
+from typing import Optional, List, Dict, Any, Union
+from datetime import datetime, date
 
 
 class TripGenerateRequest(BaseModel):
     """AI 生成行程请求"""
 
     destination: str = Field(..., description="目的地")
-    start_date: datetime = Field(..., description="开始日期")
-    end_date: datetime = Field(..., description="结束日期")
+    start_date: str = Field(..., description="开始日期")
+    end_date: str = Field(..., description="结束日期")
     budget: Optional[float] = Field(None, description="预算（元）")
     traveler_count: int = Field(1, ge=1, description="同行人数")
     preferences: Optional[Dict[str, Any]] = Field(None, description="旅行偏好")
