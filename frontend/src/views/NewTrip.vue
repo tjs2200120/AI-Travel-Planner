@@ -222,6 +222,11 @@ const handleGenerate = async () => {
 
     loading.value = true
     try {
+      ElMessage.info({
+        message: 'AI正在为您生成个性化行程,预计需要30-60秒,请耐心等待...',
+        duration: 3000
+      })
+
       const trip = await tripStore.aiGenerateTrip({
         destination: form.destination,
         start_date: form.dates[0],
@@ -238,7 +243,21 @@ const handleGenerate = async () => {
       ElMessage.success('行程生成成功！')
       router.push(`/trips/${trip.id}`)
     } catch (error: any) {
-      ElMessage.error(error.response?.data?.detail || '生成行程失败')
+      console.error('生成行程失败:', error)
+
+      let errorMsg = '生成行程失败'
+      if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+        errorMsg = '请求超时,请检查网络连接后重试'
+      } else if (error.response?.status === 500) {
+        errorMsg = '服务器错误,AI服务暂时不可用,请稍后重试'
+      } else if (error.response?.data?.detail) {
+        errorMsg = error.response.data.detail
+      }
+
+      ElMessage.error({
+        message: errorMsg,
+        duration: 5000
+      })
     } finally {
       loading.value = false
     }

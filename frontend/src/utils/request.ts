@@ -5,7 +5,7 @@ import { ElMessage } from 'element-plus'
 // 创建 axios 实例
 const service: AxiosInstance = axios.create({
   baseURL: '/api', // 使用代理
-  timeout: 30000,
+  timeout: 120000, // 增加到120秒,因为AI生成需要较长时间
   headers: {
     'Content-Type': 'application/json',
   },

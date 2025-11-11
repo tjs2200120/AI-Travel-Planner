@@ -8,7 +8,7 @@ COPY package*.json ./
 # 安装依赖
 RUN npm install
 
-# 复制应用代码
+# 复制应用代码请
 COPY . .
 
 # 暴露端口

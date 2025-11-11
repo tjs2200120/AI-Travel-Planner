@@ -65,6 +65,8 @@ class TripActivity(Base):
     activity_type = Column(String(50), nullable=False)  # attraction, restaurant, hotel, transport, other
     name = Column(String(255), nullable=False)
     location = Column(String(500), nullable=True)
+    longitude = Column(Float, nullable=True)  # 经度
+    latitude = Column(Float, nullable=True)  # 纬度
     start_time = Column(DateTime, nullable=True)
     end_time = Column(DateTime, nullable=True)
     duration = Column(Integer, nullable=True)  # 持续时间（分钟）

@@ -52,6 +52,8 @@ export interface TripActivity {
   activity_type: string
   name: string
   location?: string
+  longitude?: number
+  latitude?: number
   start_time?: string
   end_time?: string
   duration?: number

@@ -29,9 +29,20 @@ async def generate_trip(
     current_user: User = Depends(get_current_user),
 ):
     """使用 AI 生成旅行计划"""
-    trip_service = TripService(db)
-    trip = trip_service.generate_ai_trip(current_user.id, request)
-    return trip
+    try:
+        print(f"用户 {current_user.id} 请求生成行程: {request.destination}")
+        trip_service = TripService(db)
+        trip = trip_service.generate_ai_trip(current_user.id, request)
+        print(f"成功为用户 {current_user.id} 生成行程 ID: {trip.id}")
+        return trip
+    except Exception as e:
+        print(f"生成行程失败: {type(e).__name__}: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"生成行程失败: {str(e)}"
+        )
 
 
 @router.post("/", response_model=TripResponse, status_code=status.HTTP_201_CREATED)

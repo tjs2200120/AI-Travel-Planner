@@ -78,6 +78,7 @@ export class SpeechRecognitionService {
 
     this.recognition.onresult = (event: SpeechRecognitionEvent) => {
       const transcript = event.results[0][0].transcript
+      console.log('✅ 语音识别成功:', transcript)
       onResult(transcript)
     }
 
@@ -85,33 +86,50 @@ export class SpeechRecognitionService {
       this.isListening = false
       let errorMessage = '语音识别失败'
 
+      console.error('❌ 语音识别错误:', event.error, event)
+
       switch (event.error) {
         case 'no-speech':
-          errorMessage = '未检测到语音输入'
+          errorMessage = '未检测到语音输入，请重新尝试'
           break
         case 'audio-capture':
-          errorMessage = '无法访问麦克风'
+          errorMessage = '无法访问麦克风，请检查设备'
           break
         case 'not-allowed':
-          errorMessage = '麦克风权限被拒绝'
+          errorMessage = '麦克风权限被拒绝，请在浏览器设置中允许麦克风访问'
           break
         case 'network':
-          errorMessage = '网络错误'
+          errorMessage = '网络连接失败，语音识别需要联网。请检查：1) 网络连接是否正常 2) 是否能访问 Google 服务 3) 浏览器是否使用 HTTPS'
           break
+        case 'service-not-allowed':
+          errorMessage = '语音识别服务不可用，可能是网络问题或浏览器限制'
+          break
+        case 'aborted':
+          errorMessage = '语音识别被中止'
+          break
+        default:
+          errorMessage = `语音识别错误: ${event.error}`
       }
 
       onError?.(errorMessage)
     }
 
     this.recognition.onend = () => {
+      console.log('🎤 语音识别结束')
       this.isListening = false
     }
 
+    this.recognition.onstart = () => {
+      console.log('🎤 语音识别开始')
+    }
+
     try {
+      console.log('🎤 启动语音识别...')
       this.recognition.start()
     } catch (error) {
       this.isListening = false
-      onError?.('启动语音识别失败')
+      console.error('❌ 启动语音识别失败:', error)
+      onError?.('启动语音识别失败: ' + (error instanceof Error ? error.message : String(error)))
     }
   }
 

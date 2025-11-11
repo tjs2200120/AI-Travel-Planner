@@ -48,6 +48,8 @@ class TripActivityResponse(BaseModel):
     activity_type: str
     name: str
     location: Optional[str] = None
+    longitude: Optional[float] = None
+    latitude: Optional[float] = None
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None
     duration: Optional[int] = None

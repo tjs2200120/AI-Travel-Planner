@@ -91,6 +91,8 @@ class TripService:
                         activity_type=activity_data.get("type", "other"),
                         name=activity_data.get("name", ""),
                         location=activity_data.get("location", ""),
+                        longitude=activity_data.get("longitude"),
+                        latitude=activity_data.get("latitude"),
                         start_time=self._parse_time(
                             day_date, activity_data.get("time", "")
                         ),

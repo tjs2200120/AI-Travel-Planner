@@ -44,37 +44,33 @@ class AIService:
         )
 
         try:
-            # 调用通义千问 API (添加超时时间)
-            import signal
+            # 调用通义千问 API
+            print(f"正在调用通义千问API生成行程: 目的地={destination}, 天数={days}")
+            response = Generation.call(
+                model="qwen-max",
+                prompt=prompt,
+                result_format="message",
+            )
 
-            # 设置 10 秒超时
-            def timeout_handler(signum, frame):
-                raise TimeoutError("AI API 调用超时")
+            print(f"通义千问API响应状态码: {response.status_code}")
 
-            # 暂时先使用 fallback，避免超时问题
-            # 如果需要启用 AI，取消下面的注释
-            # signal.signal(signal.SIGALRM, timeout_handler)
-            # signal.alarm(10)
-
-            # 直接返回 fallback plan（临时方案）
-            return self._generate_fallback_plan(destination, start_date, days, budget)
-
-            # response = Generation.call(
-            #     model="qwen-max",
-            #     prompt=prompt,
-            #     result_format="message",
-            # )
-            # signal.alarm(0)  # 取消超时
-            #
-            # if response.status_code == 200:
-            #     content = response.output.choices[0].message.content
-            #     # 解析 AI 返回的 JSON
-            #     return self._parse_ai_response(content, start_date, days)
-            # else:
-            #     raise Exception(f"AI API 调用失败: {response.message}")
+            if response.status_code == 200:
+                content = response.output.choices[0].message.content
+                print(f"成功获取AI响应,长度: {len(content)}")
+                # 解析 AI 返回的 JSON
+                return self._parse_ai_response(content, start_date, days)
+            else:
+                error_msg = f"AI API 调用失败: 状态码={response.status_code}, 消息={response.message}"
+                print(error_msg)
+                raise Exception(error_msg)
 
         except Exception as e:
+            error_msg = f"AI 服务异常: {type(e).__name__}: {str(e)}"
+            print(error_msg)
+            import traceback
+            print(f"详细错误信息:\n{traceback.format_exc()}")
             # 如果 AI 服务失败，返回一个基础模板
+            print("使用后备方案生成基础行程")
             return self._generate_fallback_plan(destination, start_date, days, budget)
 
     def _build_trip_prompt(
@@ -113,13 +109,19 @@ class AIService:
 
 请生成一个包含以下信息的JSON格式旅行计划：
 1. 每天的详细行程安排
-2. 推荐的景点（包括名称、位置、建议游玩时长、大致费用）
-3. 推荐的餐厅（包括名称、位置、特色菜、人均消费）
+2. 推荐的景点（包括**具体景点名称**、**完整地址（含城市、区、街道）**、建议游玩时长、大致费用）
+3. 推荐的餐厅（包括**具体餐厅名称**、**完整地址（含城市、区、街道）**、特色菜、人均消费）
 4. 住宿建议（包括酒店名称、位置、价格区间）
 5. 交通方式建议
 6. 预算分配建议
 
-返回格式示例：
+**重要要求：**
+- location 字段必须包含完整的地址，格式：城市+区+街道+门牌号（例如："东京都台东区浅草2-3-1"）
+- 景点和餐厅名称必须是真实存在的、具体的地点，不要使用"主要景点"、"当地餐厅"这样的模糊名称
+- **每个景点和餐厅都必须提供准确的经纬度坐标（longitude, latitude）**
+- 经纬度格式：longitude（经度）在前，latitude（纬度）在后，保留6位小数
+
+返回格式示例（请严格遵守此格式）：
 {{
   "summary": "行程总结",
   "total_estimated_cost": 预计总费用,
@@ -131,19 +133,23 @@ class AIService:
         {{
           "time": "09:00",
           "type": "attraction",
-          "name": "景点名称",
-          "location": "详细地址",
+          "name": "浅草寺",
+          "location": "东京都台东区浅草2-3-1",
+          "longitude": 139.796706,
+          "latitude": 35.714764,
           "duration": 120,
-          "cost": 100,
-          "description": "简短描述"
+          "cost": 0,
+          "description": "东京最古老的寺庙，香火鼎盛"
         }},
         {{
           "time": "12:00",
           "type": "restaurant",
-          "name": "餐厅名称",
-          "location": "详细地址",
+          "name": "一兰拉面 浅草店",
+          "location": "东京都台东区浅草1-23-5",
+          "longitude": 139.795678,
+          "latitude": 35.712345,
           "cost": 80,
-          "description": "特色菜品"
+          "description": "著名连锁拉面店，浓郁豚骨汤底"
         }}
       ]
     }}
@@ -159,7 +165,7 @@ class AIService:
   "tips": ["实用建议1", "实用建议2"]
 }}
 
-请确保返回有效的 JSON 格式，不要包含其他文字说明。
+请确保返回有效的 JSON 格式，不要包含其他文字说明。所有地点必须真实存在且地址完整准确。
 """
         return prompt
 

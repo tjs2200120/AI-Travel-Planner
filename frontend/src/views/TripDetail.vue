@@ -208,6 +208,8 @@ const mapMarkers = computed(() => {
             name: activity.name,
             location: activity.location || '',
             address: activity.location || trip.value.destination,
+            longitude: activity.longitude,
+            latitude: activity.latitude,
           })
         }
       })

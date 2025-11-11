@@ -43,6 +43,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/Expenses.vue'),
     meta: { requiresAuth: true },
   },
+  {
+    path: '/debug',
+    name: 'Debug',
+    component: () => import('@/views/Debug.vue'),
+    meta: { requiresAuth: true },
+  },
 ]
 
 const router = createRouter({
