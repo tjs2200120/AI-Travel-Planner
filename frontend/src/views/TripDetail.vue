@@ -68,6 +68,22 @@
           </div>
         </el-card>
 
+        <!-- 地图视图 -->
+        <el-card v-if="mapMarkers.length > 0" class="map-card">
+          <template #header>
+            <div class="card-header">
+              <h3>
+                <el-icon><MapLocation /></el-icon>
+                行程地图
+              </h3>
+            </div>
+          </template>
+
+          <div class="map-wrapper">
+            <MapView :markers="mapMarkers" :show-controls="true" />
+          </div>
+        </el-card>
+
         <!-- 每日行程 -->
         <el-card v-if="trip.days && trip.days.length > 0" class="days-card">
           <template #header>
@@ -169,6 +185,7 @@ import {
   Loading,
 } from '@element-plus/icons-vue'
 import { useTripStore } from '@/stores/trip'
+import MapView from '@/components/MapView.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -176,6 +193,28 @@ const tripStore = useTripStore()
 
 const tripId = ref(Number(route.params.id))
 const trip = computed(() => tripStore.currentTrip)
+
+// 提取所有景点位置用于地图显示
+const mapMarkers = computed(() => {
+  if (!trip.value || !trip.value.days) return []
+
+  const markers: any[] = []
+  trip.value.days.forEach((day: any) => {
+    if (day.activities) {
+      day.activities.forEach((activity: any) => {
+        // 只显示景点和餐厅
+        if (activity.activity_type === 'attraction' || activity.activity_type === 'restaurant') {
+          markers.push({
+            name: activity.name,
+            location: activity.location || '',
+            address: activity.location || trip.value.destination,
+          })
+        }
+      })
+    }
+  })
+  return markers
+})
 
 onMounted(async () => {
   await tripStore.fetchTrip(tripId.value)
@@ -297,9 +336,23 @@ const getCategoryName = (key: string) => {
 }
 
 .overview-card,
+.map-card,
 .days-card,
 .budget-card {
   margin-bottom: 20px;
+}
+
+.map-card .card-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.map-wrapper {
+  height: 500px;
+  border-radius: 4px;
+  overflow: hidden;
 }
 
 .card-header {
