@@ -25,9 +25,10 @@ services:
 
   # 后端 API
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    # build:
+    #   context: ./backend
+    #   dockerfile: Dockerfile
+    image: crpi-8xy8j2v0myoc1g99.cn-hangzhou.personal.cr.aliyuncs.com/ai_travel_planner/atp_backend:latest
     container_name: travel_planner_backend
     restart: always
     ports:
